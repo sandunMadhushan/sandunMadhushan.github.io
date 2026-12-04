@@ -9,13 +9,13 @@ const VERT = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 const FRAG =
   "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n" +
   "uniform float uTime;uniform vec2 uRes,uMouse;uniform vec3 uBase,uA,uB,uC;" +
-  "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}" +
+  "float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}" +
   "float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),u.x),u.y);}" +
   "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p*=2.02;a*=.5;}return v;}" +
   "void main(){vec2 uv=gl_FragCoord.xy/uRes;vec2 p=uv*vec2(uRes.x/uRes.y,1.)*1.5;float t=uTime*.035;" +
   "vec2 q=vec2(fbm(p+t),fbm(p+vec2(5.2,1.3)-t));vec2 r=vec2(fbm(p+3.*q+vec2(1.7,9.2)+t*1.4),fbm(p+3.*q+vec2(8.3,2.8)-t));float f=fbm(p+2.4*r+(uMouse-.5)*.35);" +
   "vec3 col=uBase;col=mix(col,uA,smoothstep(.38,.8,f)*.9);col=mix(col,uB,smoothstep(.55,1.05,length(q))*.55);col=mix(col,uC,smoothstep(.62,1.,r.x)*.45);" +
-  "col*=1.-.6*length(uv-vec2(.5,.55));col+=(hash(gl_FragCoord.xy+fract(uTime))-.5)*.035;gl_FragColor=vec4(col,1.);}";
+  "col*=1.-.6*length(uv-vec2(.5,.55));col+=(hash(gl_FragCoord.xy+fract(uTime))-.5)*.02;gl_FragColor=vec4(col,1.);}";
 
 function hexRgb(hex: string): [number, number, number] {
   const n = parseInt(hex.slice(1), 16);
