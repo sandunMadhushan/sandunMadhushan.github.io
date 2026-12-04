@@ -74,7 +74,7 @@ function GithubView({ user, onOpenExternal }: { user: string; onOpenExternal: (u
   }, [user, repo]);
 
   if (error) return <Notice title="GitHub didn't load" text={error} href={`https://github.com/${user}`} onOpen={onOpenExternal} />;
-  if (!data) return <p style={{ padding: 28, color: "#a9a8bd", fontSize: 14 }}>Loading GitHub…</p>;
+  if (!data) return <Loading label="Loading GitHub" />;
 
   if (repo) {
     return (
@@ -83,7 +83,7 @@ function GithubView({ user, onOpenExternal }: { user: string; onOpenExternal: (u
           <ArrowLeft size={13} aria-hidden /> {data.user.login}
         </button>
         {!detail ? (
-          <p style={{ color: "#a9a8bd", fontSize: 14 }}>Loading {repo}…</p>
+          <div role="status" style={{ display: "flex", flexDirection: "column", gap: 12 }}><div className="os-skel" style={{ height: 26, width: "55%" }} /><div className="os-skel" style={{ height: 14, width: "80%" }} /><div className="os-skel" style={{ height: 220, borderRadius: 14 }} /></div>
         ) : (
           <>
             <h2 style={{ margin: 0, fontSize: 24, letterSpacing: "-0.02em" }}>
@@ -143,6 +143,27 @@ function GithubView({ user, onOpenExternal }: { user: string; onOpenExternal: (u
   );
 }
 
+function Loading({ label, rows = 6 }: { label: string; rows?: number }) {
+  return (
+    <div role="status" aria-label={label} style={{ padding: "22px", display: "flex", flexDirection: "column", gap: 18 }}>
+      <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+        <div className="os-skel" style={{ width: 84, height: 84, borderRadius: "50%", flexShrink: 0 }} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 10, flex: 1 }}>
+          <div className="os-skel" style={{ height: 20, width: "45%" }} />
+          <div className="os-skel" style={{ height: 12, width: "30%" }} />
+          <div className="os-skel" style={{ height: 12, width: "60%" }} />
+        </div>
+        <span className="os-spinner" aria-hidden />
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(250px,1fr))", gap: 10 }}>
+        {Array.from({ length: rows }).map((_, i) => (
+          <div key={i} className="os-skel" style={{ height: 104, borderRadius: 12 }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Notice({ title, text, href, onOpen }: { title: string; text: string; href: string; onOpen: (u: string) => void }) {
   return (
     <div style={{ padding: "60px 28px", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
@@ -183,7 +204,7 @@ function WebView({ url, reloadKey, onOpenExternal, social, profile }: { url: str
       alive = false;
     };
   }, [url, reloadKey]);
-  if (state.url !== url || state.ok === null) return <p style={{ padding: 28, color: "#a9a8bd", fontSize: 14 }}>Loading…</p>;
+  if (state.url !== url || state.ok === null) return <Loading label="Loading page" rows={3} />;
   if (!state.ok) {
     if (social.platform === "blog") return <Notice title="The blog can't open here yet" text={state.reason + " If it's your own site, allow madhushan.me in its frame-ancestors header and it will appear right here."} href={url} onOpen={onOpenExternal} />;
     return <ProfileCard social={social} profile={profile} onOpen={onOpenExternal} />;

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+const CACHE = { "Cache-Control": "public, max-age=120, s-maxage=600, stale-while-revalidate=3600" };
+
 export const revalidate = 600;
 
 const API = "https://api.github.com";
@@ -29,10 +31,13 @@ export async function GET(req: Request) {
       ]);
       if (!meta.ok) return NextResponse.json({ error: "Repository not found" }, { status: meta.status });
       const m = await meta.json();
-      return NextResponse.json({
+      return NextResponse.json(
+        {
         repo: { name: m.name, description: m.description, stars: m.stargazers_count, forks: m.forks_count, language: m.language, topics: m.topics ?? [], url: m.html_url, homepage: m.homepage, updated: m.pushed_at, license: m.license?.spdx_id ?? null },
         readme: readme.ok ? (await readme.text()).slice(0, 60_000) : "",
-      });
+        },
+        { headers: CACHE },
+      );
     }
     const [u, r] = await Promise.all([
       fetch(`${API}/users/${user}`, { headers: headers(), next: { revalidate: 600 } }),
@@ -41,13 +46,16 @@ export async function GET(req: Request) {
     if (!u.ok) return NextResponse.json({ error: u.status === 403 ? "GitHub rate limit reached — try again shortly." : "User not found" }, { status: u.status });
     const p = await u.json();
     const repos = r.ok ? ((await r.json()) as Record<string, unknown>[]) : [];
-    return NextResponse.json({
+    return NextResponse.json(
+      {
       user: { login: p.login, name: p.name, bio: p.bio, avatar: p.avatar_url, followers: p.followers, following: p.following, publicRepos: p.public_repos, location: p.location, url: p.html_url, company: p.company, blog: p.blog },
       repos: repos
         .filter((x) => !x.fork)
         .slice(0, 30)
         .map((x) => ({ name: x.name, description: x.description, stars: x.stargazers_count, forks: x.forks_count, language: x.language, updated: x.pushed_at, url: x.html_url })),
-    });
+      },
+      { headers: CACHE },
+    );
   } catch {
     return NextResponse.json({ error: "Could not reach GitHub." }, { status: 502 });
   }

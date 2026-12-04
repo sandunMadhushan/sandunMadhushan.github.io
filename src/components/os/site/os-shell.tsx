@@ -133,6 +133,16 @@ export function OsShell() {
     [isDesktop, desktop, router],
   );
 
+  // Warm the GitHub data while idle so the browser window opens instantly.
+  const ghWarm = github?.ghUser;
+  useEffect(() => {
+    if (!ghWarm) return;
+    const run = () => void fetch(`/api/os/github?user=${encodeURIComponent(ghWarm)}`).catch(() => undefined);
+    const w = window as unknown as { requestIdleCallback?: (cb: () => void) => number };
+    const id = w.requestIdleCallback ? w.requestIdleCallback(run) : window.setTimeout(run, 3000);
+    return () => void (w.requestIdleCallback ? undefined : window.clearTimeout(id));
+  }, [ghWarm]);
+
   /* ---------- clock, menus, keyboard ---------- */
   useEffect(() => {
     const tick = () => {

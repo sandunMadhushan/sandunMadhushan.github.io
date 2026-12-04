@@ -297,3 +297,21 @@ body:has(.os-site) { background: #090a18; }
 .os-site h1, .os-site h2, .os-site h3 { font-family: var(--font-geist), system-ui, sans-serif; }
 .os-skill-glyph { color: #16161c; }
 html:has(.os-site) { scrollbar-color: rgba(255, 255, 255, 0.2) #090a18; }
+
+/* Loading placeholders that match the OS glass */
+@keyframes os-shimmer { 0% { background-position: -240px 0; } 100% { background-position: 240px 0; } }
+.os-skel {
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(255,255,255,.05) 0%, rgba(255,255,255,.12) 50%, rgba(255,255,255,.05) 100%);
+  background-size: 480px 100%;
+  background-color: rgba(255,255,255,.05);
+  animation: os-shimmer 1.3s linear infinite;
+}
+@keyframes os-spin { to { transform: rotate(360deg); } }
+.os-spinner {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2.5px solid rgba(255,255,255,.14);
+  border-top-color: #8b93ff;
+  animation: os-spin .8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .os-skel, .os-spinner { animation-duration: 3s; } }
