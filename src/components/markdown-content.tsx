@@ -3,12 +3,18 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 
+const VIDEO_ATTRS = ["src", "poster", "controls", "playsInline", "preload", "width", "height", "muted", "loop", "autoPlay"];
+
 const sanitizeSchema = {
   ...defaultSchema,
+  // READMEs embed demo videos (e.g. PairDesk's film) as raw <video> tags.
+  tagNames: [...(defaultSchema.tagNames ?? []), "video", "source"],
   attributes: {
     ...defaultSchema.attributes,
     "*": [...(defaultSchema.attributes?.["*"] ?? []), "className", "align", "style"],
     img: [...(defaultSchema.attributes?.img ?? []), "align", "width", "height"],
+    video: VIDEO_ATTRS,
+    source: ["src", "type"],
   },
 };
 
@@ -80,6 +86,17 @@ export function MarkdownContent({ content }: { content: string }) {
           thead: (p) => <thead className="border-b border-outline-variant/40 bg-surface-container-lowest" {...strip(p)} />,
           th: (p) => <th className="px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-on-surface" {...strip(p)} />,
           td: (p) => <td className="border-t border-outline-variant/20 px-4 py-2.5" {...strip(p)} />,
+          video: (p) => (
+            <video
+              className="my-4 block h-auto w-full max-w-[720px] rounded-xl border border-outline-variant bg-black"
+              controls
+              playsInline
+              preload="metadata"
+              {...strip(p)}
+              width={undefined}
+              height={undefined}
+            />
+          ),
           img: ({ alt, ...rest }) => (
             // eslint-disable-next-line @next/next/no-img-element -- README images come from arbitrary, unconfigured hosts
             <img alt={alt ?? ""} loading="lazy" className="my-2 inline-block max-w-full rounded-sm" {...strip(rest)} />

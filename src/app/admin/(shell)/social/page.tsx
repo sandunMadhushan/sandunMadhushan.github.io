@@ -1,18 +1,9 @@
-import { AdminTopbar } from "@/components/admin/admin-topbar";
-import { SocialLinksAdmin } from "@/components/admin/social-links-admin";
+import { SocialView } from "@/components/os/admin/social-view";
 import { getSocialLinks } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSocialPage() {
   const links = await getSocialLinks();
-
-  return (
-    <>
-      <AdminTopbar title="Social links" />
-      <section className="max-w-[1440px] px-4 py-6 sm:px-6 md:p-12">
-        <SocialLinksAdmin links={links} />
-      </section>
-    </>
-  );
+  return <SocialView links={links.map((l) => ({ id: l.id, platform: l.platform, url: l.url, sortOrder: l.sortOrder }))} />;
 }

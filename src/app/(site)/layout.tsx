@@ -1,15 +1,23 @@
-import { ScrollToTop } from "@/components/public/scroll-to-top";
-import { Cursor } from "@/components/motion/cursor";
-import { SiteFooter } from "@/components/public/site-footer";
-import { SmoothScrollProvider } from "@/components/public/smooth-scroll-provider";
+import { OsProvider } from "@/components/os/site/os-context";
+import { OsShell } from "@/components/os/site/os-shell";
+import { Wallpaper } from "@/components/os/site/wallpaper";
+import { getOsData } from "@/lib/os-data";
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export const revalidate = 30;
+
+/**
+ * Sandun OS: every public page shares one wallpaper, menu bar and dock.
+ * Page content renders first so the desktop can claim the boot screen before the shell animates in.
+ */
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const data = await getOsData();
   return (
-    <SmoothScrollProvider>
-      <Cursor />
-      {children}
-      <SiteFooter />
-      <ScrollToTop />
-    </SmoothScrollProvider>
+    <OsProvider data={data}>
+      <div className="os-site" data-theme="os">
+        <Wallpaper />
+        <main id="main">{children}</main>
+        <OsShell />
+      </div>
+    </OsProvider>
   );
 }

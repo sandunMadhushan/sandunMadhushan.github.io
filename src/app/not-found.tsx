@@ -1,76 +1,52 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowUpRight } from "lucide-react";
-import { SiteNav } from "@/components/public/site-nav";
-import { SiteFooter } from "@/components/public/site-footer";
-import { Container, Rule } from "@/components/ui/primitives";
-import { SITE_NAV_LINKS, isNavOffSiteStyle } from "@/lib/site-nav-links";
 
 export const metadata: Metadata = {
   title: "Page not found",
   robots: { index: false, follow: true },
 };
 
+const LINKS = [
+  { href: "/", label: "Desktop" },
+  { href: "/projects", label: "Projects" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
+
 export default function NotFound() {
-  const routes = SITE_NAV_LINKS.filter((l) => !isNavOffSiteStyle(l));
-
   return (
-    <>
-      <SiteNav />
-      <main id="main" className="min-h-[100dvh] pb-24 pt-36 md:pt-44">
-        <Container>
-          <Rule />
-          <div className="grid grid-cols-1 gap-12 pt-6 md:grid-cols-12 md:gap-8">
-            <div className="md:col-span-7">
-              <span className="type-mono text-primary">
-                Error — 404
-              </span>
-              <p
-                aria-hidden
-                className="font-display mt-6 text-[clamp(6rem,22vw,18rem)] leading-[0.78] tracking-[-0.05em] text-on-surface"
-              >
-                404
-              </p>
-            </div>
-
-            <div className="flex flex-col justify-end md:col-span-4 md:col-start-9">
-              <h1 className="type-h2 text-on-surface">
-                This page doesn&apos;t exist.
-              </h1>
-              <p className="type-body mt-5 text-on-surface-variant">
-                The address may be mistyped, or the page has moved since you
-                last saw it. Everything else is still where you left it.
-              </p>
-
-              <nav aria-label="Site sections" className="mt-10">
-                <Rule />
-                <ul>
-                  {routes.map((l, i) => (
-                    <li key={l.href}>
-                      <Link
-                        href={l.href}
-                        className="group flex items-center justify-between gap-4 border-b border-outline-variant py-4 transition-colors hover:text-primary"
-                      >
-                        <span className="flex items-baseline gap-4">
-                          <span className="type-mono-sm tabular-nums text-on-surface-variant">
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
-                          <span className="text-lg font-medium">{l.label}</span>
-                        </span>
-                        <ArrowUpRight
-                          className="size-4 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
-                          aria-hidden
-                        />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </div>
+    <div className="os-root" style={{ display: "grid", placeItems: "center", padding: 16 }}>
+      <main
+        id="main"
+        className="os-window"
+        style={{ width: "min(560px,100%)", borderRadius: 16, overflow: "hidden" }}
+      >
+        <div style={{ height: 40, display: "flex", alignItems: "center", gap: 8, padding: "0 14px", borderBottom: "1px solid rgba(255,255,255,.07)" }}>
+          <span style={{ width: 12, height: 12, borderRadius: "50%", background: "#ff5f57" }} />
+          <span style={{ width: 12, height: 12, borderRadius: "50%", background: "#febc2e" }} />
+          <span style={{ width: 12, height: 12, borderRadius: "50%", background: "#28c840" }} />
+          <span className="os-mono" style={{ flex: 1, textAlign: "center", fontSize: 12, opacity: 0.75, marginRight: 52 }}>
+            sandun@os — zsh
+          </span>
+        </div>
+        <div className="os-mono" style={{ padding: "22px 22px 26px", fontSize: 13, lineHeight: 1.8 }}>
+          <div style={{ color: "#3ddc84" }}>sandun@os ~ $ open this-page</div>
+          <div style={{ color: "#ff8a7a" }}>zsh: no such file or directory — 404</div>
+          <h1 style={{ margin: "18px 0 6px", fontFamily: "var(--font-geist), system-ui, sans-serif", fontSize: 44, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1 }}>
+            Page not found.
+          </h1>
+          <p style={{ margin: "0 0 18px", fontFamily: "var(--font-geist), system-ui, sans-serif", fontSize: 15, color: "#a9a8bd" }}>
+            The link may be old, or the page moved. Try one of these instead:
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {LINKS.map((l) => (
+              <Link key={l.href} href={l.href} className="os-btn os-btn-ghost">
+                {l.label}
+              </Link>
+            ))}
           </div>
-        </Container>
+        </div>
       </main>
-      <SiteFooter />
-    </>
+    </div>
   );
 }

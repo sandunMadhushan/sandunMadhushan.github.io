@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/api-auth";
 import { sendContactInboxEmail } from "@/lib/contact-email";
 import { validateContactMessage } from "@/lib/contact-validation";
+import { guardContact } from "@/lib/spam-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,6 +41,15 @@ export async function POST(req: Request) {
   const v = validateContactMessage(body);
   if (!v.ok) {
     return NextResponse.json({ error: v.error }, { status: 400 });
+  }
+
+  const guard = await guardContact(req, body as Record<string, unknown>, v.data).catch(() => ({ verdict: "ok" }) as const);
+  if (guard.verdict === "drop") {
+    // Look successful to the bot; store nothing, send nothing.
+    return NextResponse.json({ id: "ok", ok: true });
+  }
+  if (guard.verdict === "reject") {
+    return NextResponse.json({ error: guard.error }, { status: guard.status });
   }
 
   try {

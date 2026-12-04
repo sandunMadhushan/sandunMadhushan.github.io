@@ -61,7 +61,7 @@ export function ArtifactGallery({ srcs, title }: { srcs: string[]; title?: strin
               setOpen(i);
             }}
             aria-label={`View figure ${i + 1} full size`}
-            className="group relative aspect-[4/3] cursor-zoom-in overflow-hidden rounded-sm border border-outline-variant bg-surface-container-low text-left"
+            className="group relative aspect-[4/3] cursor-zoom-in overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low text-left"
           >
             <NextImage
               src={src}
@@ -92,7 +92,7 @@ export function ArtifactGallery({ srcs, title }: { srcs: string[]; title?: strin
                 role="dialog"
                 aria-modal="true"
                 aria-label="Artifact viewer"
-                className="fixed inset-0 z-[100] flex flex-col bg-black/90 backdrop-blur-xl"
+                className="fixed inset-0 z-[2500] flex flex-col bg-black/90 backdrop-blur-xl"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
