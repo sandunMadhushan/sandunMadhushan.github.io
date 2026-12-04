@@ -502,6 +502,11 @@ export function OsDesktop() {
     }
     booting.current = first;
     if (first && bootRef.current) bootRef.current.style.display = "flex";
+    // Menu bar and dock stay hidden (see os.css) until the boot screen finishes.
+    if (first) document.documentElement.dataset.osBooting = "1";
+    return () => {
+      delete document.documentElement.dataset.osBooting;
+    };
   }, [booting]);
 
   useEffect(() => {
@@ -650,6 +655,7 @@ export function OsDesktop() {
     memo.current.revealed = true;
     const reveal = () => {
       booting.current = false;
+      delete document.documentElement.dataset.osBooting;
       if (animate && !reduced()) {
         shell.current?.intro();
         gsap.fromTo(root.querySelectorAll("[data-icon]"), { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.7, ease: "expo.out", stagger: 0.05, delay: 0.3 });

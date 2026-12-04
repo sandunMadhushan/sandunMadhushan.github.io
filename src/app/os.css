@@ -315,3 +315,7 @@ html:has(.os-site) { scrollbar-color: rgba(255, 255, 255, 0.2) #090a18; }
   animation: os-spin .8s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) { .os-skel, .os-spinner { animation-duration: 3s; } }
+
+/* Boot screen: menu bar and dock appear only after boot, like a real OS. */
+html[data-os-booting] .os-menubar,
+html[data-os-booting] nav[aria-label="Dock"] { visibility: hidden; }
