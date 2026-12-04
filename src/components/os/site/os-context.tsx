@@ -18,7 +18,11 @@ export type DesktopBridge = {
   active: string;
 };
 
+/** Desktop state that survives leaving `/` for a full page and coming back. */
+export type DesktopMemo = { revealed: boolean; open: Record<string, boolean> | null; focused: string | null; viewerSlug: string | null };
+
 type Ctx = {
+  memo: MutableRefObject<DesktopMemo>;
   data: OsData;
   shell: MutableRefObject<ShellApi | null>;
   registerShell: (api: ShellApi | null) => void;
@@ -35,6 +39,7 @@ const OsContext = createContext<Ctx | null>(null);
 export function OsProvider({ data, children }: { data: OsData; children: React.ReactNode }) {
   const shell = useRef<ShellApi | null>(null);
   const booting = useRef(false);
+  const memo = useRef<DesktopMemo>({ revealed: false, open: null, focused: null, viewerSlug: null });
   const [desktop, setDesktopState] = useState<DesktopBridge | null>(null);
   const [wallpaper, setWp] = useState(() => {
     if (typeof window === "undefined") return 0;
@@ -59,7 +64,7 @@ export function OsProvider({ data, children }: { data: OsData; children: React.R
   }, []);
 
   const value = useMemo(
-    () => ({ data, shell, registerShell, booting, desktop, setDesktop, wallpaper, setWallpaper }),
+    () => ({ memo, data, shell, registerShell, booting, desktop, setDesktop, wallpaper, setWallpaper }),
     [data, registerShell, desktop, setDesktop, wallpaper, setWallpaper],
   );
   return <OsContext.Provider value={value}>{children}</OsContext.Provider>;

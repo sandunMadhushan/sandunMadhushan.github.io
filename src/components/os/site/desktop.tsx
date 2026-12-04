@@ -150,12 +150,12 @@ function Win({
 }
 
 export function OsDesktop() {
-  const { data, shell, booting, setDesktop, setWallpaper } = useOs();
+  const { data, shell, booting, memo, setDesktop, setWallpaper } = useOs();
   const projects = data.projects;
 
-  const [open, setOpen] = useState<OpenMap>({ about: true, projects: false, skills: false, terminal: false, contact: false, project: false });
-  const [focused, setFocused] = useState<WinId>("about");
-  const [viewerSlug, setViewerSlug] = useState<string>(data.featuredSlug ?? projects[0]?.slug ?? "");
+  const [open, setOpen] = useState<OpenMap>(() => (memo.current.open as OpenMap | null) ?? { about: true, projects: false, skills: false, terminal: false, contact: false, project: false });
+  const [focused, setFocused] = useState<WinId>((memo.current.focused as WinId | null) ?? "about");
+  const [viewerSlug, setViewerSlug] = useState<string>(memo.current.viewerSlug ?? data.featuredSlug ?? projects[0]?.slug ?? "");
   const [projFilter, setProjFilter] = useState("All");
   const [projSel, setProjSel] = useState<string>(projects[0]?.slug ?? "");
   const [skillCat, setSkillCat] = useState(0);
@@ -351,6 +351,12 @@ export function OsDesktop() {
     },
     [minimize, restore, focusWin, nudge, shell, openProject],
   );
+
+  useEffect(() => {
+    memo.current.open = open;
+    memo.current.focused = focused;
+    memo.current.viewerSlug = viewerSlug;
+  }, [memo, open, focused, viewerSlug]);
 
   // Publish the bridge so the shell's dock / Go menu / Spotlight drive these windows.
   const openApps = useMemo(() => WINS.filter((w) => open[w]).map(appOf), [open]);
@@ -614,16 +620,18 @@ export function OsDesktop() {
       center(w);
     });
 
+    const seen = memo.current.revealed;
+    memo.current.revealed = true;
     const reveal = () => {
       booting.current = false;
-      shell.current?.intro();
-      if (!reduced()) {
+      if (!seen) shell.current?.intro();
+      if (!seen && !reduced()) {
         gsap.fromTo(root.querySelectorAll("[data-icon]"), { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.7, ease: "expo.out", stagger: 0.05, delay: 0.3 });
         gsap.fromTo(root.querySelectorAll("[data-widget]"), { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.8, ease: "expo.out", stagger: 0.08, delay: 0.4 });
         gsap.fromTo(wins, { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 1, ease: "expo.out", stagger: 0.1, delay: 0.5, clearProps: "transform" });
       }
       countUp(root);
-      focusWin("about");
+      focusWin((memo.current.focused as WinId | null) ?? "about");
       if (want) window.setTimeout(() => openApp(want!), reduced() ? 0 : 650);
     };
 
