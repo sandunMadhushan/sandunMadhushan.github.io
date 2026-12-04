@@ -16,6 +16,10 @@ const sanitizeSchema = {
     video: VIDEO_ATTRS,
     source: ["src", "type"],
   },
+  protocols: {
+    ...defaultSchema.protocols,
+    src: [...(defaultSchema.protocols?.src ?? []), "https"],
+  },
 };
 
 /** Renders imported-README / case-study markdown to look like GitHub's README view. */
