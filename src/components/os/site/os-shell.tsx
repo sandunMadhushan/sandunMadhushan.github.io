@@ -86,9 +86,10 @@ export function OsShell() {
 
   const intro = useCallback(() => {
     if (!barRef.current || !dockRef.current) return;
-    gsap.to(barRef.current, { yPercent: 0, duration: 0.8, ease: "expo.out" });
-    gsap.fromTo(dockRef.current, { y: 120 }, { y: 0, duration: 1, ease: "expo.out", delay: 0.1 });
-    gsap.from(dockRef.current.querySelectorAll("[data-ic]"), { y: 40, opacity: 0, duration: 0.8, ease: "back.out(1.7)", stagger: 0.05, delay: 0.25 });
+    // fromTo with explicit end values: running twice can never leave the dock invisible.
+    gsap.fromTo(barRef.current, { yPercent: -100 }, { yPercent: 0, duration: 0.6, ease: "expo.out", overwrite: true, clearProps: "transform" });
+    gsap.fromTo(dockRef.current, { y: 80 }, { y: 0, duration: 0.7, ease: "expo.out", overwrite: true, clearProps: "transform" });
+    gsap.fromTo(dockRef.current.querySelectorAll("[data-ic]"), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.7)", stagger: 0.04, delay: 0.1, overwrite: true, clearProps: "opacity,transform" });
   }, []);
 
   const openPalette = useCallback(() => {
@@ -340,12 +341,8 @@ export function OsShell() {
     };
     gsap.ticker.add(tick);
 
-    if (booting.current) {
-      gsap.set(barRef.current, { yPercent: -100 });
-      gsap.set(dock, { y: 120 });
-    } else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      intro();
-    }
+    // The menu bar and dock are always there from the first paint; only a light entrance plays.
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) intro();
     return () => {
       gsap.ticker.remove(tick);
       dock.removeEventListener("pointermove", onMove);
@@ -516,9 +513,11 @@ export function OsShell() {
         aria-label="Dock"
         style={{
           position: "fixed",
-          left: "50%",
+          left: 0,
+          right: 0,
+          marginInline: "auto",
+          width: "fit-content",
           bottom: 8,
-          transform: "translateX(-50%)",
           zIndex: 1000,
           display: "flex",
           alignItems: "flex-end",

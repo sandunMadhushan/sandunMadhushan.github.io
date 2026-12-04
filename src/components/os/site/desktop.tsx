@@ -501,7 +501,7 @@ export function OsDesktop() {
       first = false;
     }
     booting.current = first;
-    if (!first && bootRef.current) bootRef.current.style.display = "none";
+    if (first && bootRef.current) bootRef.current.style.display = "flex";
   }, [booting]);
 
   useEffect(() => {
@@ -649,7 +649,6 @@ export function OsDesktop() {
     memo.current.revealed = true;
     const reveal = () => {
       booting.current = false;
-      if (!seen) shell.current?.intro();
       if (!seen && !reduced()) {
         gsap.fromTo(root.querySelectorAll("[data-icon]"), { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.7, ease: "expo.out", stagger: 0.05, delay: 0.3 });
         gsap.fromTo(root.querySelectorAll("[data-widget]"), { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.8, ease: "expo.out", stagger: 0.08, delay: 0.4 });
@@ -1446,9 +1445,9 @@ export function OsDesktop() {
         style={{
           position: "fixed",
           inset: 0,
-          zIndex: 3000,
+          zIndex: 900,
           background: "#05050b",
-          display: "flex",
+          display: "none",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
