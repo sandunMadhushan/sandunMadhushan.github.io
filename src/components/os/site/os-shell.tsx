@@ -18,7 +18,7 @@ type Action =
   | { type: "app"; app: OsApp }
   | { type: "project"; slug: string }
   | { type: "copy"; value: string }
-  | { type: "link"; url: string }
+  | { type: "link"; url: string; platform: string }
   | { type: "wallpaper"; index: number };
 type Cmd = { label: string; kind: string; grad: string; icon: React.ReactNode; action: Action };
 
@@ -208,7 +208,7 @@ export function OsShell() {
         kind: "Link ↗",
         grad: "linear-gradient(180deg,#4d4e60,#1b1c26)",
         icon: <ArrowUpRight size={15} color="#fff" aria-hidden />,
-        action: { type: "link", url: s.url },
+        action: { type: "link", url: s.url, platform: s.platform },
       }),
     );
     WALLPAPERS.forEach((w, i) =>
@@ -231,10 +231,13 @@ export function OsShell() {
       if (a.type === "app") launch(a.app);
       else if (a.type === "project") openProject(a.slug);
       else if (a.type === "copy") navigator.clipboard?.writeText(a.value).catch(() => undefined);
-      else if (a.type === "link") window.open(a.url, "_blank", "noopener");
+      else if (a.type === "link") {
+        if (isDesktop && desktop) desktop.open(`browser:${a.platform}`);
+        else window.open(a.url, "_blank", "noopener");
+      }
       else setWallpaper(a.index);
     },
-    [launch, openProject, setWallpaper],
+    [launch, openProject, setWallpaper, isDesktop, desktop],
   );
 
   useEffect(() => {
@@ -566,7 +569,24 @@ export function OsShell() {
         ))}
         {dockLinks.length ? <span aria-hidden style={{ flexShrink: 0, alignSelf: "stretch", width: 1, margin: "6px 6px 12px", background: "rgba(255,255,255,.18)" }} /> : null}
         {dockLinks.map((l) => (
-          <a key={l.id} href={l.url} target="_blank" rel="noopener" data-dock="" data-tip={`${l.label} ↗`} aria-label={`${l.label} (opens in a new tab)`} className="osh-dock-item">
+          <a
+            key={l.id}
+            href={`/?open=browser:${l.id}`}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+              e.preventDefault();
+              if (isDesktop && desktop) desktop.open(`browser:${l.id}`, true);
+              else {
+                bounce(`link-${l.id}`, 1);
+                window.setTimeout(() => router.push(`/?open=browser:${l.id}`), 380);
+              }
+            }}
+            data-dock=""
+            data-app={`link-${l.id}`}
+            data-tip={l.label}
+            aria-label={`${l.label} browser`}
+            className="osh-dock-item"
+          >
             <span
               data-ic=""
               style={{
@@ -582,6 +602,7 @@ export function OsShell() {
             >
               {l.icon}
             </span>
+            <span aria-hidden style={{ position: "absolute", bottom: 0, width: 4, height: 4, borderRadius: "50%", background: "#ecebf3", boxShadow: "0 0 6px rgba(255,255,255,.6)", opacity: dot(`link-${l.id}`), transition: "opacity .3s" }} />
           </a>
         ))}
       </nav>

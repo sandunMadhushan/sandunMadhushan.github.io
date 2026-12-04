@@ -7,11 +7,12 @@ import { ArrowUpRight, Mail as MailIcon } from "lucide-react";
 import type { OsProject } from "@/lib/os-data";
 import { LogoMark } from "@/components/os/logo";
 import { OS_APPS, WALLPAPERS, pad2 } from "./apps";
+import { BrowserBody } from "./browser-window";
 import { ProjectCover, SkillBadge, SpamTraps, colomboTime, useCopy, useSendMessage } from "./bits";
 import { useOs } from "./os-context";
 
-type WinId = "about" | "projects" | "skills" | "terminal" | "contact" | "project";
-const WINS: WinId[] = ["about", "projects", "skills", "terminal", "contact", "project"];
+type WinId = "about" | "projects" | "skills" | "terminal" | "contact" | "project" | "browser";
+const WINS: WinId[] = ["about", "projects", "skills", "terminal", "contact", "project", "browser"];
 type OpenMap = Record<WinId, boolean>;
 type TermLine = { text: string; color: string };
 
@@ -23,9 +24,11 @@ const SIZE: Record<WinId, { w: number; h: number }> = {
   terminal: { w: 560, h: 340 },
   contact: { w: 880, h: 620 },
   project: { w: 660, h: 620 },
+  browser: { w: 940, h: 620 },
 };
 
-const appOf = (id: WinId) => (id === "project" ? "projects" : id);
+/** Dock identity of a window ("link-github" for the browser tab currently shown). */
+const appOf = (id: WinId, tab = "github") => (id === "project" ? "projects" : id === "browser" ? `link-${tab}` : id);
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isNarrow = () => innerWidth < 860;
 const isCoarse = () => window.matchMedia("(pointer: coarse)").matches;
@@ -153,12 +156,15 @@ export function OsDesktop() {
   const { data, shell, booting, memo, setDesktop, setWallpaper } = useOs();
   const projects = data.projects;
 
-  const [open, setOpen] = useState<OpenMap>(() => (memo.current.open as OpenMap | null) ?? { about: true, projects: false, skills: false, terminal: false, contact: false, project: false });
+  const [open, setOpen] = useState<OpenMap>(() => (memo.current.open as OpenMap | null) ?? { about: true, projects: false, skills: false, terminal: false, contact: false, project: false, browser: false });
   const [focused, setFocused] = useState<WinId>((memo.current.focused as WinId | null) ?? "about");
   const [viewerSlug, setViewerSlug] = useState<string>(memo.current.viewerSlug ?? data.featuredSlug ?? projects[0]?.slug ?? "");
   const [projFilter, setProjFilter] = useState("All");
   const [projSel, setProjSel] = useState<string>(projects[0]?.slug ?? "");
   const [skillCat, setSkillCat] = useState(0);
+  const [browserTab, setBrowserTab] = useState<string>(data.socials.find((s) => s.platform === "github")?.platform ?? data.socials[0]?.platform ?? "");
+  const browserTabRef = useRef(browserTab);
+  browserTabRef.current = browserTab;
   const [skillView, setSkillView] = useState<"grid" | "json">("grid");
   const [term, setTerm] = useState<TermLine[]>([]);
   const [termInput, setTermInput] = useState("");
@@ -194,7 +200,7 @@ export function OsDesktop() {
 
   const win = useCallback((id: WinId) => rootRef.current?.querySelector<HTMLElement>(`[data-win="${id}"]`) ?? null, []);
   const dockPoint = useCallback(
-    (id: WinId) => shell.current?.dockPoint(appOf(id)) ?? { x: innerWidth / 2, y: innerHeight - 30 },
+    (id: WinId) => shell.current?.dockPoint(appOf(id, browserTabRef.current)) ?? { x: innerWidth / 2, y: innerHeight - 30 },
     [shell],
   );
 
@@ -334,6 +340,25 @@ export function OsDesktop() {
         openProject(raw.slice(8));
         return;
       }
+      if (raw.startsWith("browser:")) {
+        const tab = raw.slice(8);
+        const same = browserTabRef.current === tab;
+        setBrowserTab(tab);
+        if (openRef.current.browser) {
+          if (minimized.current.browser) restore("browser");
+          else if (toggle && same && focusedRef.current === "browser") minimize("browser");
+          else {
+            focusWin("browser");
+            nudge("browser");
+          }
+          return;
+        }
+        browserTabRef.current = tab;
+        shell.current?.bounce(`link-${tab}`, 1);
+        setOpen((o) => ({ ...o, browser: true }));
+        setFocused("browser");
+        return;
+      }
       const id = raw as WinId;
       if (!WINS.includes(id)) return;
       if (openRef.current[id]) {
@@ -345,7 +370,7 @@ export function OsDesktop() {
         }
         return;
       }
-      shell.current?.bounce(appOf(id), 1);
+      shell.current?.bounce(appOf(id, browserTabRef.current), 1);
       setOpen((o) => ({ ...o, [id]: true }));
       setFocused(id);
     },
@@ -359,8 +384,8 @@ export function OsDesktop() {
   }, [memo, open, focused, viewerSlug]);
 
   // Publish the bridge so the shell's dock / Go menu / Spotlight drive these windows.
-  const openApps = useMemo(() => WINS.filter((w) => open[w]).map(appOf), [open]);
-  const activeApp = appOf(focused);
+  const openApps = useMemo(() => WINS.filter((w) => open[w]).map((w) => appOf(w, browserTab)), [open, browserTab]);
+  const activeApp = appOf(focused, browserTab);
   useEffect(() => {
     setDesktop({ open: openApp, openApps, active: activeApp });
   }, [setDesktop, openApp, openApps, activeApp]);
@@ -1297,6 +1322,13 @@ export function OsDesktop() {
       ) : null}
 
       {/* ============ PROJECT VIEWER ============ */}
+      {/* ============ BROWSER ============ */}
+      {open.browser ? (
+        <Win id="browser" title={`Browser — ${data.socials.find((x) => x.platform === browserTab)?.label ?? ""}`} {...handlers("browser")}>
+          <BrowserBody socials={data.socials} tab={browserTab} onTab={setBrowserTab} profile={data.profile} />
+        </Win>
+      ) : null}
+
       {open.project && v ? (
         <Win
           id="project"

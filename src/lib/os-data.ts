@@ -60,7 +60,7 @@ export type OsProfile = {
   portrait: string;
 };
 
-export type OsSocial = { platform: string; label: string; url: string };
+export type OsSocial = { platform: string; label: string; url: string; /** GitHub username when this link is the GitHub profile. */ ghUser?: string };
 
 export type OsData = {
   profile: OsProfile;
@@ -154,7 +154,20 @@ function skillLayers(skills: Skill[]): OsSkillLayer[] {
 }
 
 function socials(rows: SocialLink[]): OsSocial[] {
-  return rows.map((r) => ({ platform: r.platform, label: labelForSocialPlatform(r.platform), url: r.url }));
+  return rows.map((r) => {
+    let ghUser: string | undefined;
+    if (r.platform === "github") {
+      try {
+        const u = new URL(r.url);
+        // Short redirect links (madhushan.me/github) don't contain the username.
+        ghUser = /(^|\.)github\.com$/.test(u.hostname) ? u.pathname.split("/").filter(Boolean)[0] : undefined;
+      } catch {
+        /* ignore */
+      }
+      ghUser ||= process.env.GITHUB_USERNAME?.trim() || "sandunMadhushan";
+    }
+    return { platform: r.platform, label: labelForSocialPlatform(r.platform), url: r.url, ghUser };
+  });
 }
 
 export async function getOsData(): Promise<OsData> {
