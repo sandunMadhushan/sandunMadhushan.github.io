@@ -646,17 +646,18 @@ export function OsDesktop() {
     });
 
     const seen = memo.current.revealed;
+    const animate = booting.current && !seen; // boot screen only plays on the first visit of a session
     memo.current.revealed = true;
     const reveal = () => {
       booting.current = false;
-      if (!seen && !reduced()) {
+      if (animate && !reduced()) {
         gsap.fromTo(root.querySelectorAll("[data-icon]"), { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.7, ease: "expo.out", stagger: 0.05, delay: 0.3 });
         gsap.fromTo(root.querySelectorAll("[data-widget]"), { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.8, ease: "expo.out", stagger: 0.08, delay: 0.4 });
         gsap.fromTo(wins, { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 1, ease: "expo.out", stagger: 0.1, delay: 0.5, clearProps: "transform" });
       }
-      countUp(root);
+      if (animate) countUp(root);
       focusWin((memo.current.focused as WinId | null) ?? "about");
-      if (want) window.setTimeout(() => openApp(want!), reduced() ? 0 : 650);
+      if (want) window.setTimeout(() => openApp(want!), animate && !reduced() ? 650 : 0);
     };
 
     const boot = bootRef.current;

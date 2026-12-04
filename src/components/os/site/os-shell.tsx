@@ -342,7 +342,8 @@ export function OsShell() {
     gsap.ticker.add(tick);
 
     // The menu bar and dock are always there from the first paint; only a light entrance plays.
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) intro();
+    // Entrance only on a session's first visit (while the boot screen runs); reloads just show it.
+    if (booting.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) intro();
     return () => {
       gsap.ticker.remove(tick);
       dock.removeEventListener("pointermove", onMove);
