@@ -651,6 +651,7 @@ export function OsDesktop() {
     const reveal = () => {
       booting.current = false;
       if (animate && !reduced()) {
+        shell.current?.intro();
         gsap.fromTo(root.querySelectorAll("[data-icon]"), { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.7, ease: "expo.out", stagger: 0.05, delay: 0.3 });
         gsap.fromTo(root.querySelectorAll("[data-widget]"), { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.8, ease: "expo.out", stagger: 0.08, delay: 0.4 });
         gsap.fromTo(wins, { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 1, ease: "expo.out", stagger: 0.1, delay: 0.5, clearProps: "transform" });

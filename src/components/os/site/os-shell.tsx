@@ -343,7 +343,12 @@ export function OsShell() {
 
     // The menu bar and dock are always there from the first paint; only a light entrance plays.
     // Entrance only on a session's first visit (while the boot screen runs); reloads just show it.
-    if (booting.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) intro();
+    // On the boot screen the bar and dock stay off-screen like a real OS; the desktop calls intro() when boot ends.
+    if (booting.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.set(barRef.current, { yPercent: -100 });
+      gsap.set(dock, { y: 80 });
+      gsap.set(dock.querySelectorAll("[data-ic]"), { opacity: 0 });
+    }
     return () => {
       gsap.ticker.remove(tick);
       dock.removeEventListener("pointermove", onMove);
