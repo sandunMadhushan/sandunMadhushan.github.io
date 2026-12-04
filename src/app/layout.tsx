@@ -157,6 +157,10 @@ export default function RootLayout({
         <Script id="theme-init" strategy="beforeInteractive">
           {themeInitScript}
         </Script>
+        {/* First visit of a session on the desktop: hide the menu bar and dock from the very first paint (cleared by the desktop). */}
+        <Script id="os-boot-flag" strategy="beforeInteractive">
+          {`try{if(location.pathname==="/"&&!sessionStorage.getItem("sm-os-booted")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.osBooting="1"}catch(e){}`}
+        </Script>
       </head>
       <body className="min-h-screen font-sans" suppressHydrationWarning>
         <ThemeProvider>

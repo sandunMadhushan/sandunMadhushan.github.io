@@ -504,6 +504,7 @@ export function OsDesktop() {
     if (first && bootRef.current) bootRef.current.style.display = "flex";
     // Menu bar and dock stay hidden (see os.css) until the boot screen finishes.
     if (first) document.documentElement.dataset.osBooting = "1";
+    else delete document.documentElement.dataset.osBooting;
     return () => {
       delete document.documentElement.dataset.osBooting;
     };

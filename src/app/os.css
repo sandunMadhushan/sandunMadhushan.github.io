@@ -319,3 +319,5 @@ html:has(.os-site) { scrollbar-color: rgba(255, 255, 255, 0.2) #090a18; }
 /* Boot screen: menu bar and dock appear only after boot, like a real OS. */
 html[data-os-booting] .os-menubar,
 html[data-os-booting] nav[aria-label="Dock"] { visibility: hidden; }
+/* ...and the boot screen itself is up from the first paint, before hydration. */
+html[data-os-booting] [data-boot] { display: flex !important; }
