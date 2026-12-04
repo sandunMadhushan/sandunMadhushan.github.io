@@ -35,3 +35,4 @@ ui_screen_of_pages/*
 _to_delete/
 *.tar.gz
 push-to-new-repo.ps1
+*.tsbuildinfo
