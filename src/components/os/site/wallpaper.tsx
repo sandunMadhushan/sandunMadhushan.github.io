@@ -7,7 +7,8 @@ import { useOs } from "./os-context";
 
 const VERT = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 const FRAG =
-  "precision mediump float;uniform float uTime;uniform vec2 uRes,uMouse;uniform vec3 uBase,uA,uB,uC;" +
+  "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n" +
+  "uniform float uTime;uniform vec2 uRes,uMouse;uniform vec3 uBase,uA,uB,uC;" +
   "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}" +
   "float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),u.x),u.y);}" +
   "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p*=2.02;a*=.5;}return v;}" +
@@ -45,13 +46,14 @@ export function Wallpaper() {
       const s = gl.createShader(type)!;
       gl.shaderSource(s, src);
       gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn("[wallpaper] shader failed:", gl.getShaderInfoLog(s));
       return s;
     };
     const prog = gl.createProgram()!;
     gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
     gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
     gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return; // CSS gradient stays visible
     gl.useProgram(prog);
 
     const buf = gl.createBuffer();
@@ -73,7 +75,8 @@ export function Wallpaper() {
     const w0 = WALLPAPERS[stored] ?? WALLPAPERS[0];
     paletteRef.current = { base: hexRgb(w0.base), a: hexRgb(w0.a), b: hexRgb(w0.b), c: hexRgb(w0.c) };
 
-    const SCALE = 0.5;
+    // Phones: render fewer pixels, the gradient is soft anyway.
+    const SCALE = window.matchMedia("(pointer: coarse)").matches ? 0.3 : 0.5;
     const size = () => {
       cv.width = Math.max(1, Math.floor(innerWidth * SCALE));
       cv.height = Math.max(1, Math.floor(innerHeight * SCALE));
@@ -110,11 +113,26 @@ export function Wallpaper() {
       if (!document.hidden) draw();
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
-    if (fallbackRef.current) fallbackRef.current.style.opacity = "0";
+    const fb = fallbackRef.current;
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      cancelAnimationFrame(raf);
+      if (fb) fb.style.opacity = "1";
+      cv.style.visibility = "hidden";
+    };
+    cv.addEventListener("webglcontextlost", onLost);
+    // Only hide the CSS gradient once a real frame has drawn without GL errors.
+    draw();
+    if (gl.getError() === gl.NO_ERROR && !gl.isContextLost()) {
+      raf = requestAnimationFrame(loop);
+      if (fb) fb.style.opacity = "0";
+    } else {
+      cv.style.visibility = "hidden";
+    }
 
     return () => {
       cancelAnimationFrame(raf);
+      cv.removeEventListener("webglcontextlost", onLost);
       window.removeEventListener("resize", size);
       window.removeEventListener("pointermove", onMove);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
